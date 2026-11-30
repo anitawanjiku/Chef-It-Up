@@ -378,11 +378,14 @@ div.three_meals {
 	margin: 0px 10px;
 }
 
-div.meal_square {
-	margin: 10px;
+.meal_square {
+	display: block;          
+  margin: 10px;
   padding-inline: 10px;
   border: 2px solid;
   border-radius: 4px;
+  text-decoration: none;   /* remove the underline */
+  color: inherit;          /* keep normal text color, even after visiting */
 }
 
 p.ingredient {
@@ -395,6 +398,12 @@ p.ingredient {
 .meal_square p {
   text-align: center;
 }
+
+.meal_square:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+
 
 
 /* About-page specific CSS ------------------------------------------------------------------------------- */
