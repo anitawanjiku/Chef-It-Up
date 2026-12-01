@@ -378,14 +378,38 @@ div.three_meals {
 	margin: 0px 10px;
 }
 
-.meal_square {
+a.meal_square {
 	display: block;          
   margin: 10px;
   padding-inline: 10px;
-  border: 2px solid;
-  border-radius: 4px;
+  border-width: 6px;
+  border-style: double;
+  border-radius: 5px;
+  border-color: #0D47A1;
   text-decoration: none;   /* remove the underline */
   color: inherit;          /* keep normal text color, even after visiting */
+}
+
+body.dark-mode a.meal_square {
+  border-color: #90C8F5;  /* lighter border for dark-mode */
+}
+
+.meal_square p {
+  text-align: center;     /* needed to align text inside a.meal_square */
+}
+
+p.name1, p.name2, p.name3 {
+  font-size: larger;
+  font-weight: bold;
+}
+
+a.meal_square:hover {
+  background-color: rgba(0, 0, 0, 0.15);    /* light-mode has lighter overlay shading */
+  transform: translateY(-2px);
+}
+
+body.dark-mode a.meal_square:hover {
+  background-color: rgba(0, 0, 0, 0.25);    /* darker overlay shading for dark-mode */
 }
 
 p.ingredient {
@@ -394,16 +418,6 @@ p.ingredient {
   justify-content: center;
   margin: 0px, 10px;
 }
-
-.meal_square p {
-  text-align: center;
-}
-
-.meal_square:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-
 
 
 /* About-page specific CSS ------------------------------------------------------------------------------- */
