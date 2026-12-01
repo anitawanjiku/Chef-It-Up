@@ -679,3 +679,16 @@ img.sixseven {
   display: block;
   margin: 0 auto;
 }
+
+/* Stars ---------------------------------------------------------------------------------------------------- */
+.star-testing span{
+  font-size: 85px;
+  opacity: 1;
+  color: #582C83;
+  cursor: pointer;
+}
+
+.star-testing span.locked{
+  opacity: 1;
+  color: gold;
+}

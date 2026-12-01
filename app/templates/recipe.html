@@ -61,6 +61,21 @@
   <h3 class="reviews">Reviews</h3>
       <p>reviews go here</p> 
 
+      <div class="star-testing" onmouseleave="paint(currentRating)">
+      </div>
+
+      <div class="rating-row">
+
+        <div class="stars">
+          <span onclick="rate(this.parentElement, 1)">★</span>
+          <span onclick="rate(this.parentElement, 2)">★</span>
+          <span onclick="rate(this.parentElement, 3)">★</span>
+          <span onclick="rate(this.parentElement, 4)">★</span>
+          <span onclick="rate(this.parentElement, 5)">★</span>
+        </div>
+        
+      </div>
+
       <form action="">
         <p>Please rate this recipe from 1 - 5</p>
         <input type="radio" id="one" name="rating" value="one">
@@ -98,4 +113,35 @@
 
 {% endif %}
 
+<script>
+  let currentRating = 0;
+  function paint(rating){
+    let stars = document.querySelectorAll(".star-testing span")
+    for (let index = 0; index < stars.length; index++){
+      if (index < rating){
+        stars[index].innerHTML = "★"
+      }else{
+        stars[index].innerHTML = "☆"
+      }
+    }
+  }
+
+  function lockStars(rating){
+    let stars = document.querySelectorAll(".star-testing span")
+    for(let index = 0; index < stars.length; index++){
+      if (index < rating){
+        stars[index].classList.add("locked");
+      }else{
+        stars[index].classList.remove("locked");
+      }
+    }
+  }
+
+  function rate(box, rating){
+    const stars = box.querySelectorAll("span");
+    for (let i = 0; i < stars.length; i++){
+      stars[i].innerHTML = i < rating ? "★" : "☆";
+    }
+  }
+</script>
 {% endblock %}

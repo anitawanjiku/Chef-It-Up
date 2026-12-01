@@ -213,8 +213,8 @@ def recipe(recipe_index):
 
     return render_template("recipe.html", recipe=recipe_data)
 
-@app.route("/recipe")
-def recipe(recipe_index):
+@app.route("/review")
+def review_entry(recipe_index):
     ''' 
     This would be for appending the reviews into the reviews database
     '''
