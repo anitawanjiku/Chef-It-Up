@@ -212,22 +212,3 @@ def recipe(recipe_index):
     }
 
     return render_template("recipe.html", recipe=recipe_data)
-
-@app.route("/recipe")
-def recipe(recipe_index):
-    ''' 
-    This would be for appending the reviews into the reviews database
-    '''
-
-    # inititalize the db
-    ciu = sqlite3.connect('data/chefItUp.db')
-    cursor = ciu.cursor()
-
-    #query to execute
-    cursor.execute("""INSERT INTO reviews (recipe_id, review_text, rating)
-    VALUES ()""")
-
-    cursor
-
-
-

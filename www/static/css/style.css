@@ -657,6 +657,13 @@ li.tags_list {
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
+/* change color and move on hover */
+ul.tags_list li:hover {
+  background-color: #57adf4;
+  transform: translateY(-2px);
+}
+
+
 /* Reviews section */
 .contact {
   display: flex;
@@ -683,12 +690,6 @@ li.tags_list {
   resize: vertical;
 }
 
-
-/* change color and move on hover */
-ul.tags_list li:hover {
-  background-color: #57adf4;
-  transform: translateY(-2px);
-}
 
 /* smaller div margin on large screen */
 @media (min-width: 700px) {
