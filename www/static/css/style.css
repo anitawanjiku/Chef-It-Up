@@ -382,8 +382,8 @@ a.meal_square {
 	display: block;          
   margin: 10px;
   padding-inline: 10px;
-  border-width: 3px;
-  border-style: solid;
+  border-width: 6px;
+  border-style: double;
   border-radius: 5px;
   border-color: #0D47A1;
   text-decoration: none;   /* remove the underline */
