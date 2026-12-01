@@ -11,8 +11,11 @@ async function getIngred() {
     if (!response.ok) {
       throw new Error(`Response status: ${response.status}`);
     }
-    const data = await response.json()
-    document.querySelector(".ingredient").textContent = data.ingredient;
+    const data = await response.json();
+    const ingredient = data.ingredient;
+
+    document.querySelector(".ingredient").textContent = ingredient;
+    document.getElementById("ingredient").href = "/search?search-bar=" + encodeURIComponent(ingredient) + "&filter-by=ingredients";
 
   } catch (error) {
     console.error("Failed to fetch ingredient:", error);

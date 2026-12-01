@@ -412,7 +412,31 @@ body.dark-mode a.meal_square:hover {
   background-color: rgba(0, 0, 0, 0.25);    /* darker overlay shading for dark-mode */
 }
 
-p.ingredient {
+body.dark-mode a.meal_square {
+  border-color: #90C8F5;  /* lighter border for dark-mode */
+}
+
+.meal_square p {
+  text-align: center;     /* needed to align text inside a.meal_square */
+}
+
+p.name1, p.name2, p.name3 {
+  font-size: larger;
+  font-weight: bold;
+}
+
+a.meal_square:hover {
+  background-color: rgba(0, 0, 0, 0.15);    /* light-mode has lighter overlay shading */
+  transform: translateY(-2px);
+}
+
+body.dark-mode a.meal_square:hover {
+  background-color: rgba(0, 0, 0, 0.25);    /* darker overlay shading for dark-mode */
+}
+
+
+
+.ingredient {
   display: flex;
   align-items: center;
   justify-content: center;
