@@ -1,0 +1,82 @@
+{% extends 'base.html'%}
+
+{% block main_body %}
+
+{# We display the user query #}
+<h2>You searched "{{ search_bar }}"</h2>
+
+
+{# display search block form again #}
+
+<form class="flex-form" id="search" action="/search" method="GET">
+
+  <div class="form-item">
+      <input id="search-bar" name="search-bar" size="40" maxlength="10000" placeholder="Search all recipes...">
+      <input id="search-button" type="submit" value="Search">
+  </div>
+
+  <div class="form-item">
+      <label for="filter-by">Filter By: </label>
+      <select id="filter-by" name="filter-by">
+          <option value="ingredients">Ingredient</option>
+          <option value="minutes">Time</option>
+          <option value="tags">Meal Type</option>
+          <option value="name">Recipe Name</option>
+      </select>
+  </div>
+
+  <div class="form-item">
+      <label for="vegetarian">Are you Vegetarian? </label>
+      <input type="checkbox" name="diet" id="vegetarian">
+  </div>
+
+  <div class="form-item">
+      <label for="vegan">Are you Vegan?</label>
+      <input type="checkbox" name="diet" id="vegan ">
+  </div>
+</form>
+
+
+{% if not results %}
+
+{# handle empty search result first #}
+<p>No results</p>
+
+{% else %}
+
+{# display each recipe #}
+<hr />
+{% for recipe in results %}
+
+    {# name of the recipe #}
+    <p class="recipe-search-result">
+        <a class="recipe-search-result" href="{{ url_for('recipe', recipe_index=recipe['id']) }}">{{ recipe["name"] }}</a>
+    </p>
+
+    {# minutes to cook #}
+    <p class="search-result">Time to prepare (in minutes): {{ recipe["minutes"] }}</p>
+
+    {# description #}
+    <p class="search-result">Description: {{ recipe["description"] }}</p>
+
+{# separator between results #}
+<hr />
+
+{% endfor %}
+
+{# Previous / Next page links #}
+<nav class="pagination">
+  {% if page > 1 %}
+    <a class="pagination" href="?page={{ page - 1 }}">← Previous</a>
+  {% endif %}
+
+  <span class="pagination">Page {{ page }}</span>
+
+  {% if has_next %}
+    <a href="?page={{ page + 1 }}">Next →</a>
+  {% endif %}
+</nav>
+
+{% endif %}
+
+{% endblock %}

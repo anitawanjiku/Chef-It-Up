@@ -9,7 +9,7 @@ app = Flask(__name__, static_folder="../www/static")
 @app.errorhandler(404) 
 def not_found(e):
     # defining function
-    return render_template("404.html")
+    return render_template("404.html") 
 
 @app.route("/template")
 def home():
@@ -59,6 +59,48 @@ def random_ingredient():
  
 # Number of results to display per page
 per_page = 10
+
+@app.route("/allrecipes")
+def all_recipes():
+    #filter_by = request.args.get("filter-by", "name")
+    #is_vegetarian = request.args.get("vegetarian")
+    #is_vegan = request.args.get("vegan")
+
+    # Get the search text from the search bar
+    #search_bar = request.args.get("search-bar", "").strip()
+
+    # Get page number from URL, default to 1
+    page= max(request.args.get("page", 1, type=int), 1)
+
+    # Skip the results from earlier pages (page 2 skips 10, page 3 skips 20)
+    offset = (page - 1) * per_page
+
+    # Connect to the database
+    ciu = sqlite3.connect('data/chefItUp.db')
+    cursor = ciu.cursor()
+
+    # Query to execute name
+    query = """SELECT recipe_id, name, minutes, description FROM recipe_info LIMIT ? OFFSET ?;"""
+    
+    cursor.execute(query, (per_page + 1, offset))
+    rows = cursor.fetchall()
+
+    # If an 11th row came back, there's another page; only show the first 10
+    has_next = len(rows) > per_page
+    rows = rows[:per_page]
+
+    # Turn each row into a dict so the template can use names like recipe["name"]
+    results_lst = []
+    for row in rows:
+        rec_info = {
+            "id" : row[0], "name" : row[1], "minutes" : row[2], "description" : row[3],
+            }
+        results_lst.append(rec_info)
+
+    ciu.close()
+
+    # Show the results page; "id" is used to link each result to its recipe page
+    return render_template('allrecipes.html', results=results_lst, page=page, has_next=has_next)
 
 # Find recipes that match a user's search input
 @app.route("/search", methods=["GET"])

@@ -46,6 +46,10 @@ function getRecipePage(recipeIndex) {
   window.location.href = `/recipe/${recipeIndex}`;
 }
 
+function getAllRecipePages(recipeIndex) {
+  window.location.href = `/allrepices`;
+}
+
 
 //-------------------------------------------------------------------------------------------------------------------------
 // toggle light vs dark mode
