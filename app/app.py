@@ -232,9 +232,11 @@ def review_entry(recipe_index):
 
 
 @app.route("/contact", methods=["POST"])
+def contact():
     ''' 
     This is for saving the messages from contact forms
     '''
+
     data = request.get_json()
 
     # add the message to the CSV file
