@@ -487,9 +487,23 @@ div.form-item {
   align-items: center;
 }
 
-/* #search-button {
+#search-button {
+  background-color: #90CAF9;
+  color: #000000;
+  margin-left: 4px;
+  border: none;
+  padding: 4px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-family: "Playfair Display", "Times New Roman", serif;
+}
 
-} */
+#search-button:hover {
+  transform: translateY(-2px);
+  background-color: #57adf4;
+  box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)
+}
 
 
 /* fixes shrinking issue on mobile (due to long strings that wouldn't wrap) */
@@ -583,6 +597,7 @@ body.dark-mode a.pagination:hover {
 
 #contact-button:hover {
   transform: translateY(-2px);
+  background-color: #57adf4;
   box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)
 }
 
@@ -700,6 +715,7 @@ ul.tags_list li:hover {
 
 #review-button:hover {
   transform: translateY(-2px);
+  background-color: #57adf4;
   box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)
 }
 
