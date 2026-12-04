@@ -50,7 +50,7 @@ function getRecipePage(recipeIndex) {
 }
 
 function getAllRecipePages(recipeIndex) {
-  window.location.href = `/allrepices`;
+  window.location.href = `/allrecipes`;
 }
 
 

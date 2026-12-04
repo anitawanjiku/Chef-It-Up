@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, abort, request
 import json
 import random
 import sqlite3
+import csv
 
 app = Flask(__name__, static_folder="../www/static")
 
@@ -229,5 +230,16 @@ def review_entry(recipe_index):
 
     cursor
 
+
+@app.route("/contact", methods=["POST"])
+    ''' 
+    This is for saving the messages from contact forms
+    '''
+    data = request.get_json()
+
+    # add the message to the CSV file
+    with open("data/contact_messages.csv", "a", newline="") as f:
+        csv.writer(f).writerow([data["fname"], data["lname"], data["feedback"]])
+    return jsonify({"status": "submitted"})
 
 
