@@ -646,19 +646,19 @@ ul.tags_list li:hover {
 
 
 /* Reviews section */
-/* .contact {
+.review-flexform {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: right;
 }
 
-.contact-form {
+.review-form {
   width: 90%;
   max-width: 400px;
 }
 
-.contact-form input,
-.contact-form textarea {
+.review-form input,
+.review-form textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 8px;
@@ -666,10 +666,10 @@ ul.tags_list li:hover {
   vertical-align: top;
 }
 
-.contact-form textarea {
+.review-form textarea {
   height: 140px;
   resize: vertical;
-} */
+}
 
 
 /* smaller div margin on large screen */
@@ -688,14 +688,3 @@ img.sixseven {
 }
 
 /* Stars ---------------------------------------------------------------------------------------------------- */
-.star-testing span{
-  font-size: 85px;
-  opacity: 1;
-  color: #582C83;
-  cursor: pointer;
-}
-
-.star-testing span.locked{
-  opacity: 1;
-  color: gold;
-}

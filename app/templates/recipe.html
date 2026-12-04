@@ -59,49 +59,29 @@
 
 <div class="reviews">
   <h3 class="reviews">Reviews</h3>
-      <p>reviews go here</p> 
-
-      <div class="star-testing" onmouseleave="paint(currentRating)">
-      </div>
-
-      <div class="rating-row">
-
-        <div class="stars">
-          <span onclick="rate(this.parentElement, 1)">★</span>
-          <span onclick="rate(this.parentElement, 2)">★</span>
-          <span onclick="rate(this.parentElement, 3)">★</span>
-          <span onclick="rate(this.parentElement, 4)">★</span>
-          <span onclick="rate(this.parentElement, 5)">★</span>
+      <form action="" method="get" class="review-flexform">
+        <div class="review-form">
+          <p>Please rate this recipe from 1 - 5:</p>
+          <div class="stars">
+            <span onclick="rate(this.parentElement, 1)">☆</span>
+            <span onclick="rate(this.parentElement, 2)">☆</span>
+            <span onclick="rate(this.parentElement, 3)">☆</span>
+            <span onclick="rate(this.parentElement, 4)">☆</span>
+            <span onclick="rate(this.parentElement, 5)">☆</span>
+          </div>
         </div>
-        
-      </div>
-
-      <form action="">
-        <p>Please rate this recipe from 1 - 5</p>
-        <input type="radio" id="one" name="rating" value="one">
-          <label for="html">1</label><br>
-        <input type="radio" id="two" name="rating" value="two">
-          <label for="html">2</label><br>
-        <input type="radio" id="three" name="rating" value="three">
-          <label for="html">3</label><br>
-        <input type="radio" id="four" name="rating" value="four">
-          <label for="html">4</label><br>
-        <input type="radio" id="five" name="rating" value="five">
-          <label for="html">5</label><br>
-      </form>
-      
-      <form action="" method="get" class="contact-form">
-        <div class="contact-form">
+        <br>
+        <div class="review-form">
           <label for="name">Enter you name: </label>
           <input type="text" name="name" id="name" required />
         </div>
         <br>
-        <div class="contact-form">
+        <div class="review-form">
           <label for="review">Write your review: </label>
           <input type="text" name="review" id="review" required />
         </div>
         <br>
-        <div class="contact-form">
+        <div class="review-form">
           <input type="submit" value="Submit Review" />
         </div>
       </form>
@@ -114,29 +94,7 @@
 {% endif %}
 
 <script>
-  let currentRating = 0;
-  function paint(rating){
-    let stars = document.querySelectorAll(".star-testing span")
-    for (let index = 0; index < stars.length; index++){
-      if (index < rating){
-        stars[index].innerHTML = "★"
-      }else{
-        stars[index].innerHTML = "☆"
-      }
-    }
-  }
-
-  function lockStars(rating){
-    let stars = document.querySelectorAll(".star-testing span")
-    for(let index = 0; index < stars.length; index++){
-      if (index < rating){
-        stars[index].classList.add("locked");
-      }else{
-        stars[index].classList.remove("locked");
-      }
-    }
-  }
-
+// js for star ratings
   function rate(box, rating){
     const stars = box.querySelectorAll("span");
     for (let i = 0; i < stars.length; i++){
