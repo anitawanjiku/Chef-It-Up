@@ -6,16 +6,15 @@ import csv
 
 app = Flask(__name__, static_folder="../www/static")
 
- # inbuilt function which takes error as parameter
+#region 404
+# inbuilt function which takes error as parameter
 @app.errorhandler(404) 
 def not_found(e):
     # defining function
     return render_template("404.html") 
+#endregion
 
-@app.route("/template")
-def home():
-    return render_template("template.html")
-
+#region Meals
 @app.route("/meals")
 def get_meals():
     '''
@@ -38,7 +37,9 @@ def get_meals():
     ciu.close()
 
     return jsonify(rec_info) 
+#endregion
 
+#region Ingredients
 @app.route("/ingredient")
 def random_ingredient():
     '''
@@ -57,10 +58,12 @@ def random_ingredient():
     ciu.close()
 
     return jsonify({"ingredient": results})
+#endregion
  
 # Number of results to display per page
 per_page = 10
 
+#region All Recipes
 @app.route("/allrecipes")
 def all_recipes():
     #filter_by = request.args.get("filter-by", "name")
@@ -102,7 +105,9 @@ def all_recipes():
 
     # Show the results page; "id" is used to link each result to its recipe page
     return render_template('allrecipes.html', results=results_lst, page=page, has_next=has_next)
+#endregion
 
+#region Search
 # Find recipes that match a user's search input
 @app.route("/search", methods=["GET"])
 def search():
@@ -159,7 +164,9 @@ def search():
 
     # Show the results page; "id" is used to link each result to its recipe page
     return render_template('search.html', search_bar=search_bar, results=results_lst, page=page,has_next=has_next, filter_by=filter_by)
+#endregion
 
+#region Recipe
 @app.route("/recipe/<int:recipe_index>")
 def recipe(recipe_index):
     ciu = sqlite3.connect('data/chefItUp.db')
@@ -213,12 +220,18 @@ def recipe(recipe_index):
     }
 
     return render_template("recipe.html", recipe=recipe_data)
+#endregion
 
-@app.route("/review")
-def review_entry(recipe_index):
+#region Review
+@app.route("/review", method=["POST"])
+def review_entry():
     ''' 
     This would be for appending the reviews into the reviews database
     '''
+    recipe_index = request.args.get("recipe_index")
+    review_text = request.args.get("review_text")
+    rating = request.args.get("rating")
+
 
     # inititalize the db
     ciu = sqlite3.connect('data/chefItUp.db')
@@ -229,8 +242,9 @@ def review_entry(recipe_index):
     VALUES ()""")
 
     cursor
+#endregion
 
-
+#region Contact
 @app.route("/contact", methods=["POST"])
 def contact():
     ''' 
@@ -243,5 +257,4 @@ def contact():
     with open("data/contact_messages.csv", "a", newline="") as f:
         csv.writer(f).writerow([data["fname"], data["lname"], data["feedback"]])
     return jsonify({"status": "submitted"})
-
-
+#endregion
