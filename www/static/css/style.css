@@ -570,6 +570,22 @@ body.dark-mode a.pagination:hover {
   resize: vertical;
 }
 
+#contact-button {
+  background-color: #90CAF9;
+  color: #000000;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 50px;
+  text-align: center;
+  font-size: 16px;
+  font-family: "Playfair Display", "Times New Roman", serif;
+}
+
+#contact-button:hover {
+  transform: translateY(-2px);
+  box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)
+}
+
 /* Contact us page for Wider screens, remy's picture sits beside the form ----------------------------- */
 @media (min-width: 700px) {
   .contact {
@@ -671,6 +687,22 @@ ul.tags_list li:hover {
   resize: vertical;
 }
 
+#review-button {
+  background-color: #90CAF9;
+  color: #000000;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 50px;
+  text-align: center;
+  font-size: 16px;
+  font-family: "Playfair Display", "Times New Roman", serif;
+}
+
+#review-button:hover {
+  transform: translateY(-2px);
+  box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)
+}
+
 
 /* smaller div margin on large screen */
 @media (min-width: 700px) {
@@ -686,5 +718,3 @@ img.sixseven {
   display: block;
   margin: 0 auto;
 }
-
-/* Stars ---------------------------------------------------------------------------------------------------- */
