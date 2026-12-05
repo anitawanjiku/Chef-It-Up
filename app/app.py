@@ -1,10 +1,11 @@
-from flask import Flask, render_template, jsonify, abort, request
+from flask import Flask, render_template, jsonify, abort, request, session, redirect, url_for
 import json
 import random
 import sqlite3
 import csv
 
 app = Flask(__name__, static_folder="../www/static")
+app.secret_key = "change-me"
 
 #region 404
 # inbuilt function which takes error as parameter
@@ -12,6 +13,12 @@ app = Flask(__name__, static_folder="../www/static")
 def not_found(e):
     # defining function
     return render_template("404.html") 
+#endregion
+
+#region Template
+@app.route("/template")
+def home():
+    return render_template("template.html")
 #endregion
 
 #region Meals
@@ -108,15 +115,85 @@ def all_recipes():
 #endregion
 
 #region Search
+# Filters are save in each search session so each new one builds on what
+# is previously searched
+
+''' 
+A set of conditions is created to avoid for duplicate rows, so no GROUP BY is
+needed and the filters are not stacked. The keys we put are the only available
+keys.
+'''
+
+CONDITIONS = {
+    "name": "name LIKE '%' || ? || '%'",
+    "ingredients": """EXISTS (
+        SELECT 1 FROM recipe_ingredients ri
+        JOIN ingredients ing ON ri.ingredient_id = ing.ingredient_id
+        WHERE ri.recipe_id = recipe_info.recipe_id
+          AND ing.ingredient LIKE '%' || ? || '%')""",
+    "minutes": "minutes <= ?",
+    "tags": """EXISTS (
+        SELECT 1 FROM recipe_tags rt
+        WHERE rt.recipe_id = recipe_info.recipe_id
+          AND rt.tag LIKE '%' || ? || '%')""",
+}
+
+@app.route("/search/add", methods=["POST"])
+def add_filter():
+    ''' This is the method that adds filtering for each section.'''
+    filter_by = request.form.get("filter-by", "name")
+    value = request.form.get("search-bar", "").strip()
+
+    if filter_by in CONDITIONS and value:
+        #we check for minutes to be a number
+        if filter_by == "minutes":
+            try:
+                value = int(value)
+            except ValueError:
+                return redirect(url_for("search"))
+
+        filters = session.get("filters", [])
+        new_filter = {"type": filter_by, "value": value}
+        
+        # This avoid duplicate searches. 
+        if new_filter not in filters:          
+            filters.append(new_filter)
+        session["filters"] = filters 
+
+    # We always go back to the first page of the results.
+    return redirect(url_for("search"))
+
+@app.route("/search/remove/<int:index>")
+def remove_filter(index):
+    '''
+    This function removes one saved filter by its position in the list 
+    '''
+    filters = session.get("filters", [])
+    #Boundaries for inclsuion inside filters.
+    if 0 <= index < len(filters):
+        filters.pop(index)
+        session["filters"] = filters
+    return redirect(url_for("search")) 
+
+@app.route("/search/clear")
+def clear_filters():
+    '''
+    This funcion removes all of the filters.
+    '''
+    session.pop("filters", None)
+    return redirect(url_for("search")) 
+
 # Find recipes that match a user's search input
 @app.route("/search", methods=["GET"])
 def search():
-    filter_by = request.args.get("filter-by", "name")
-    #is_vegetarian = request.args.get("vegetarian")
-    #is_vegan = request.args.get("vegan")
+
+    #Get the saved filters
+    filters = session.get("filters", [])
+    #filter_by = request.args.get("filter-by", "name")
+    
 
     # Get the search text from the search bar
-    search_bar = request.args.get("search-bar", "").strip()
+    #search_bar = request.args.get("search-bar", "").strip()
 
     # Get page number from URL, default to 1
     page= max(request.args.get("page", 1, type=int), 1)
@@ -124,28 +201,38 @@ def search():
     # Skip the results from earlier pages (page 2 skips 10, page 3 skips 20)
     offset = (page - 1) * per_page
 
+    query = """SELECT recipe_id, name, minutes, description FROM recipe_info"""
+    if filters:
+        query += " WHERE " + " AND ".join(CONDITIONS[f["type"]] for f in filters)
+    query += " ORDER BY recipe_id LIMIT ? OFFSET ?;"
+
+    params = [f["value"] for f in filters]
+    params += [per_page + 1, offset]
+
     # Connect to the database
     ciu = sqlite3.connect('data/chefItUp.db')
     cursor = ciu.cursor()
 
-    if(filter_by == "name"):
+    #if(filter_by == "name"):
         # Query to execute name
-        query = """SELECT recipe_id, name, minutes, description FROM recipe_info WHERE name LIKE '%' || ? 
-                    || '%' LIMIT ? OFFSET ?;"""
-    elif(filter_by == "ingredients"):
+        #query = """SELECT recipe_id, name, minutes, description FROM recipe_info WHERE name LIKE '%' || ? 
+                    #|| '%' LIMIT ? OFFSET ?;"""
+    #elif(filter_by == "ingredients"):
         # Query to execute ingredient search
-        query = "SELECT rin.recipe_id, rin.name, rin.minutes, rin.description FROM recipe_info AS rin JOIN " \
-        "(select ri.recipe_id from recipe_ingredients as ri join ingredients as ing on ri.ingredient_id = " \
-        "ing.ingredient_id where ingredient like '%' || ? || '%') AS ingr ON ingr.recipe_id = " \
-        "rin.recipe_id GROUP BY rin.recipe_id LIMIT ? OFFSET ?;"
-    elif(filter_by == "minutes"):
-        query = """SELECT recipe_id, name, minutes, description FROM recipe_info WHERE minutes <= ? LIMIT ? OFFSET ?;"""
-    elif(filter_by == "tags"):
-        query = """SELECT ri.recipe_id, ri.name, ri.minutes, ri.description FROM recipe_info as ri JOIN 
-        recipe_tags as rt ON ri.recipe_id = rt.recipe_id WHERE rt.tag LIKE '%' || ? || '%'  GROUP BY 
-        ri.recipe_id LIMIT ? OFFSET ?;"""
-    
-    cursor.execute(query, (search_bar, per_page + 1, offset))
+        #query = "SELECT rin.recipe_id, rin.name, rin.minutes, rin.description FROM recipe_info AS rin JOIN " \
+        #"(select ri.recipe_id from recipe_ingredients as ri join ingredients as ing on ri.ingredient_id = " \
+        #"ing.ingredient_id where ingredient like '%' || ? || '%') AS ingr ON ingr.recipe_id = " \
+        #"rin.recipe_id GROUP BY rin.recipe_id LIMIT ? OFFSET ?;"
+    #elif(filter_by == "minutes"):
+        #query = """SELECT recipe_id, name, minutes, description FROM recipe_info WHERE minutes <= ? LIMIT ? OFFSET ?;"""
+    #elif(filter_by == "tags"):
+        #query = """SELECT ri.recipe_id, ri.name, ri.minutes, ri.description FROM recipe_info as ri JOIN 
+        #recipe_tags as rt ON ri.recipe_id = rt.recipe_id WHERE rt.tag LIKE '%' || ? || '%'  GROUP BY 
+        #ri.recipe_id LIMIT ? OFFSET ?;"""
+
+
+    cursor.execute(query, params)
+    #cursor.execute(query, (search_bar, per_page + 1, offset))
     rows = cursor.fetchall()
 
     # If an 11th row came back, there's another page; only show the first 10
@@ -163,7 +250,7 @@ def search():
     ciu.close()
 
     # Show the results page; "id" is used to link each result to its recipe page
-    return render_template('search.html', search_bar=search_bar, results=results_lst, page=page,has_next=has_next, filter_by=filter_by)
+    return render_template('search.html', results=results_lst, page=page, has_next=has_next, filters=filters)
 #endregion
 
 #region Recipe
@@ -223,7 +310,7 @@ def recipe(recipe_index):
 #endregion
 
 #region Review
-@app.route("/review", method=["POST"])
+@app.route("/review", methods=["POST"])
 def review_entry():
     ''' 
     This would be for appending the reviews into the reviews database

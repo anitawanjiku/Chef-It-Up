@@ -3,16 +3,29 @@
 {% block main_body %}
 
 {# We display the user query #}
-<h2>You searched "{{ search_bar }}"</h2>
+{% if filters %}
+  <h2>You searched:</h2>
+  <div class="active-filters">
+    {% for f in filters %}
+      <span class="chip">
+        {{ f.type }}: {{ f.value }}
+        <a href="{{ url_for('remove_filter', index=loop.index0) }}">✕</a>
+      </span>
+    {% endfor %}
+    <a href="{{ url_for('clear_filters') }}">Clear all</a>
+  </div>
+{% else %}
+  <h2>Showing all recipes</h2>
+{% endif %}
 
 
 {# display search block form again #}
 
-<form class="flex-form" id="search" action="/search" method="GET">
+<form class="flex-form" id="search" action="{{ url_for('add_filter') }}" method="POST">
 
   <div class="form-item">
-      <input id="search-bar" name="search-bar" size="40" maxlength="10000" placeholder="Search all recipes...">
-      <input id="search-button" type="submit" value="Search">
+      <input id="search-bar" name="search-bar" size="40" maxlength="10000" placeholder="Add a search...">
+      <input id="search-button" type="submit" value="Add">
   </div>
 
   <div class="form-item">
@@ -67,13 +80,13 @@
 {# Previous / Next page links #}
 <nav class="pagination">
   {% if page > 1 %}
-    <a class="pagination" href="?search-bar={{ search_bar|urlencode }}&filter-by={{ filter_by|urlencode }}&page={{ page - 1 }}">← Previous</a>
+    <a class="pagination" href="{{ url_for('search', page=page - 1) }}">← Previous</a>
   {% endif %}
 
   <span class="pagination">Page {{ page }}</span>
 
   {% if has_next %}
-    <a href="?search-bar={{ search_bar|urlencode }}&filter-by={{ filter_by|urlencode }}&page={{ page + 1 }}">Next →</a>
+    <a href="{{ url_for('search', page=page + 1) }}">Next →</a>
   {% endif %}
 </nav>
 
