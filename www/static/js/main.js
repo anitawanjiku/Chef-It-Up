@@ -147,4 +147,22 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
+
 //--------------------------------------------------------------------------------------------------------------------------
+// Contact form --> send the message to the backend and show "Submitted"
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("contact-form");
+  if (!form) return;   // only the contact page has this form
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();   // stop the page from reloading
+    const response = await fetch("/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    });
+    document.getElementById("contact-status").textContent =
+      response.ok ? "Submitted!" : "Something went wrong. Please try again.";
+    if (response.ok) form.reset();
+  });
+});
