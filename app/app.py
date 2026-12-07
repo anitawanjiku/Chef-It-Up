@@ -91,7 +91,7 @@ def all_recipes():
     cursor = ciu.cursor()
 
     # Query to execute name
-    query = """SELECT recipe_id, name, minutes, description FROM recipe_info LIMIT ? OFFSET ?;"""
+    query = """SELECT recipe_id, name, minutes, description FROM recipe_info ORDER BY recipe_id LIMIT ? OFFSET ?;"""
     
     cursor.execute(query, (per_page + 1, offset))
     rows = cursor.fetchall()
@@ -115,15 +115,13 @@ def all_recipes():
 #endregion
 
 #region Search
-# Filters are save in each search session so each new one builds on what
-# is previously searched
+# Filters are save in each search session so each new one builds on what is previously searched
 
-''' 
-A set of conditions is created to avoid for duplicate rows, so no GROUP BY is
-needed and the filters are not stacked. The keys we put are the only available
-keys.
 '''
-
+Each filter type maps to one SQL condition. Every condition checks a single
+recipe, so filters can be combined with AND and no GROUP BY is needed.
+These keys are the only filter types the search accepts.
+'''
 CONDITIONS = {
     "name": "name LIKE '%' || ? || '%'",
     "ingredients": """EXISTS (
@@ -131,109 +129,110 @@ CONDITIONS = {
         JOIN ingredients ing ON ri.ingredient_id = ing.ingredient_id
         WHERE ri.recipe_id = recipe_info.recipe_id
           AND ing.ingredient LIKE '%' || ? || '%')""",
-    "minutes": "minutes <= ?",
+    # CAST makes sure minutes are compared as numbers, not text
+    "minutes": "CAST(minutes AS INTEGER) <= ?",
+    # Typed tag search: partial match, so "veg" finds "vegetarian"
     "tags": """EXISTS (
         SELECT 1 FROM recipe_tags rt
         WHERE rt.recipe_id = recipe_info.recipe_id
           AND rt.tag LIKE '%' || ? || '%')""",
+    # Clicked tag on a recipe page: exact match
+    "tag": """EXISTS (
+        SELECT 1 FROM recipe_tags rt
+        WHERE rt.recipe_id = recipe_info.recipe_id
+          AND rt.tag = ?)""",
+    # Meal type and diet come from the filter panel: exact match
+    "meal_type": """EXISTS (
+        SELECT 1 FROM recipe_tags rt
+        WHERE rt.recipe_id = recipe_info.recipe_id
+          AND rt.tag = ?)""",
+    "diet": """EXISTS (
+        SELECT 1 FROM recipe_tags rt
+        WHERE rt.recipe_id = recipe_info.recipe_id
+          AND rt.tag = ?)""",
 }
 
-@app.route("/search/add", methods=["POST"])
-def add_filter():
-    ''' This is the method that adds filtering for each section.'''
-    filter_by = request.form.get("filter-by", "name")
-    value = request.form.get("search-bar", "").strip()
-
-    if filter_by in CONDITIONS and value:
-        #we check for minutes to be a number
-        if filter_by == "minutes":
-            try:
-                value = int(value)
-            except ValueError:
-                return redirect(url_for("search"))
-
-        filters = session.get("filters", [])
-        new_filter = {"type": filter_by, "value": value}
-        
-        # This avoid duplicate searches. 
-        if new_filter not in filters:          
-            filters.append(new_filter)
-        session["filters"] = filters 
-
-    # We always go back to the first page of the results.
-    return redirect(url_for("search"))
-
-@app.route("/search/remove/<int:index>")
-def remove_filter(index):
+def append_filter(filters, filter_type, value):
     '''
-    This function removes one saved filter by its position in the list 
+    This adds one filter to the list if it's valid and not already there.
     '''
-    filters = session.get("filters", [])
-    #Boundaries for inclsuion inside filters.
-    if 0 <= index < len(filters):
-        filters.pop(index)
-        session["filters"] = filters
-    return redirect(url_for("search")) 
+    value = str(value).strip()
 
-@app.route("/search/clear")
-def clear_filters():
-    '''
-    This funcion removes all of the filters.
-    '''
-    session.pop("filters", None)
-    return redirect(url_for("search")) 
+    # We skip unknown filter types and empty values (like "Any" or a blank box)
+    if filter_type not in CONDITIONS or not value:
+        return
 
-# Find recipes that match a user's search input
+    # We check for minutes to be a whole number
+    if filter_type == "minutes":
+        if not value.isdigit():
+            return
+        value = int(value)
+
+    # This avoids duplicate filters
+    new_filter = {"type": filter_type, "value": value}
+    if new_filter not in filters:
+        filters.append(new_filter)
+
+
+def filters_to_args(filters):
+    '''
+    This turns the list of filters back into URL parameters so we can build links,
+    e.g. {"ingredients": ["beef"], "minutes": [60]}
+    '''
+    args = {}
+    for f in filters:
+        args.setdefault(f["type"], []).append(f["value"])
+    return args
+
+
+# Find recipes that match all of the user's filters
 @app.route("/search", methods=["GET"])
 def search():
+    '''
+    This is the search page. Every filter the user picks is kept in the URL,
+    so each new filter builds on the previous search.
+    '''
+    # Get every filter from the URL, e.g. ?ingredients=beef&minutes=60&diet=vegan
+    filters = []
+    for key in CONDITIONS:
+        for value in request.args.getlist(key):
+            append_filter(filters, key, value)
 
-    #Get the saved filters
-    filters = session.get("filters", [])
-    #filter_by = request.args.get("filter-by", "name")
-    
-
-    # Get the search text from the search bar
-    #search_bar = request.args.get("search-bar", "").strip()
+    # The search bar sends one new filter as filter-by + search-bar.
+    # We add it to the others and redirect so the URL lists every filter by name.
+    new_type = request.args.get("filter-by")
+    if new_type:
+        append_filter(filters, new_type, request.args.get("search-bar", ""))
+        return redirect(url_for("search", **filters_to_args(filters)))
 
     # Get page number from URL, default to 1
-    page= max(request.args.get("page", 1, type=int), 1)
+    page = max(request.args.get("page", 1, type=int), 1)
 
     # Skip the results from earlier pages (page 2 skips 10, page 3 skips 20)
     offset = (page - 1) * per_page
 
-    query = """SELECT recipe_id, name, minutes, description FROM recipe_info"""
-    if filters:
-        query += " WHERE " + " AND ".join(CONDITIONS[f["type"]] for f in filters)
-    query += " ORDER BY recipe_id LIMIT ? OFFSET ?;"
+    # We start with WHERE 1=1 (always true) so every filter can be added with AND
+    query = "SELECT recipe_id, name, minutes, description FROM recipe_info WHERE 1=1"
+    params = []
 
-    params = [f["value"] for f in filters]
+    # Add one condition and one value for each filter
+    for f in filters:
+        query += " AND " + CONDITIONS[f["type"]]
+        params.append(f["value"])
+
+    # ORDER BY keeps the pages consistent; we ask for 11 rows to check for a next page
+    query += " ORDER BY recipe_id LIMIT ? OFFSET ?;"
     params += [per_page + 1, offset]
 
     # Connect to the database
     ciu = sqlite3.connect('data/chefItUp.db')
     cursor = ciu.cursor()
 
-    #if(filter_by == "name"):
-        # Query to execute name
-        #query = """SELECT recipe_id, name, minutes, description FROM recipe_info WHERE name LIKE '%' || ? 
-                    #|| '%' LIMIT ? OFFSET ?;"""
-    #elif(filter_by == "ingredients"):
-        # Query to execute ingredient search
-        #query = "SELECT rin.recipe_id, rin.name, rin.minutes, rin.description FROM recipe_info AS rin JOIN " \
-        #"(select ri.recipe_id from recipe_ingredients as ri join ingredients as ing on ri.ingredient_id = " \
-        #"ing.ingredient_id where ingredient like '%' || ? || '%') AS ingr ON ingr.recipe_id = " \
-        #"rin.recipe_id GROUP BY rin.recipe_id LIMIT ? OFFSET ?;"
-    #elif(filter_by == "minutes"):
-        #query = """SELECT recipe_id, name, minutes, description FROM recipe_info WHERE minutes <= ? LIMIT ? OFFSET ?;"""
-    #elif(filter_by == "tags"):
-        #query = """SELECT ri.recipe_id, ri.name, ri.minutes, ri.description FROM recipe_info as ri JOIN 
-        #recipe_tags as rt ON ri.recipe_id = rt.recipe_id WHERE rt.tag LIKE '%' || ? || '%'  GROUP BY 
-        #ri.recipe_id LIMIT ? OFFSET ?;"""
-
-
+    # Query to execute
     cursor.execute(query, params)
-    #cursor.execute(query, (search_bar, per_page + 1, offset))
     rows = cursor.fetchall()
+
+    ciu.close()
 
     # If an 11th row came back, there's another page; only show the first 10
     has_next = len(rows) > per_page
@@ -242,15 +241,18 @@ def search():
     # Turn each row into a dict so the template can use names like recipe["name"]
     results_lst = []
     for row in rows:
-        rec_info = {
-            "id" : row[0], "name" : row[1], "minutes" : row[2], "description" : row[3],
-            }
-        results_lst.append(rec_info)
+        results_lst.append({"id": row[0], "name": row[1], "minutes": row[2], "description": row[3]})
 
-    ciu.close()
+    # Build the links that keep the current filters: one to remove each filter, plus Previous/Next
+    args = filters_to_args(filters)
+    for i, f in enumerate(filters):
+        f["remove_url"] = url_for("search", **filters_to_args(filters[:i] + filters[i + 1:]))
+    prev_url = url_for("search", page=page - 1, **args)
+    next_url = url_for("search", page=page + 1, **args)
 
-    # Show the results page; "id" is used to link each result to its recipe page
-    return render_template('search.html', results=results_lst, page=page, has_next=has_next, filters=filters)
+    # Show the results page; "current" lets the filter panel show what's already applied
+    return render_template('search.html', results=results_lst, filters=filters, current=args,
+                           page=page, has_next=has_next, prev_url=prev_url, next_url=next_url)
 #endregion
 
 #region Recipe

@@ -2,17 +2,21 @@
 
 {% block main_body %}
 
+{# Friendly names for each filter type #}
+{% set labels = {"ingredients": "Ingredient", "name": "Recipe name", "minutes": "Max minutes",
+                 "meal_type": "Meal type", "diet": "Diet", "tags": "Tag contains", "tag": "Tag"} %}
+
 {# We display the user query #}
 {% if filters %}
   <h2>You searched:</h2>
   <div class="active-filters">
     {% for f in filters %}
       <span class="chip">
-        {{ f.type }}: {{ f.value }}
-        <a href="{{ url_for('remove_filter', index=loop.index0) }}">✕</a>
+        {{ labels.get(f.type, f.type) }}: {{ f.value }}
+        <a href="{{ f.remove_url }}">✕</a>
       </span>
     {% endfor %}
-    <a href="{{ url_for('clear_filters') }}">Clear all</a>
+    <a href="{{ url_for('search') }}">Clear all</a>
   </div>
 {% else %}
   <h2>Showing all recipes</h2>
@@ -21,32 +25,53 @@
 
 {# display search block form again #}
 
-<form class="flex-form" id="search" action="{{ url_for('add_filter') }}" method="POST">
+<form class="flex-form" id="search" action="{{ url_for('search') }}" method="GET">
+
+  {# keep everything the user already searched, except filters the panel below controls #}
+  {% for f in filters if f.type not in ["minutes", "meal_type", "diet"] %}
+    <input type="hidden" name="{{ f.type }}" value="{{ f.value }}">
+  {% endfor %}
 
   <div class="form-item">
       <input id="search-bar" name="search-bar" size="40" maxlength="10000" placeholder="Add a search...">
-      <input id="search-button" type="submit" value="Add">
+      <input id="search-button" type="submit" value="Apply">
   </div>
 
   <div class="form-item">
-      <label for="filter-by">Filter By: </label>
+      <label for="filter-by">Search By: </label>
       <select id="filter-by" name="filter-by">
           <option value="ingredients">Ingredient</option>
-          <option value="minutes">Time</option>
-          <option value="tags">Meal Type</option>
           <option value="name">Recipe Name</option>
+          <option value="tags">Tag</option>
       </select>
   </div>
 
+  {# time: a number box instead of typing in the search bar #}
   <div class="form-item">
-      <label for="vegetarian">Are you Vegetarian? </label>
-      <input type="checkbox" name="diet" id="vegetarian">
+      <label for="minutes">Max minutes: </label>
+      <input type="number" id="minutes" name="minutes" min="1"
+             value="{{ current.get('minutes', [''])[0] }}">
   </div>
 
+  {# meal type: the five meal_type tags from our tag list #}
   <div class="form-item">
-      <label for="vegan">Are you Vegan?</label>
-      <input type="checkbox" name="diet" id="vegan ">
+      <label for="meal_type">Meal Type: </label>
+      <select id="meal_type" name="meal_type">
+          <option value="">Any</option>
+          {% for m in ["breakfast", "brunch", "lunch", "dinner", "supper"] %}
+            <option value="{{ m }}" {% if m in current.get('meal_type', []) %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+      </select>
   </div>
+
+  {# dietary: checking more than one means the recipe must match all of them #}
+  {% for d in ["vegetarian", "vegan", "gluten-free", "dairy-free", "egg-free", "nut-free", "no-shell-fish", "kosher"] %}
+    <div class="form-item">
+        <label for="{{ d }}">{{ d.replace('-', ' ') }}</label>
+        <input type="checkbox" name="diet" id="{{ d }}" value="{{ d }}"
+               {% if d in current.get('diet', []) %}checked{% endif %}>
+    </div>
+  {% endfor %}
 </form>
 
 
@@ -77,20 +102,19 @@
 
 {% endfor %}
 
-{# Previous / Next page links #}
+{# Previous / Next page links, these keep the current filters #}
 <nav class="pagination">
   {% if page > 1 %}
-    <a class="pagination" href="{{ url_for('search', page=page - 1) }}">← Previous</a>
+    <a class="pagination" href="{{ prev_url }}">← Previous</a>
   {% endif %}
 
   <span class="pagination">Page {{ page }}</span>
 
   {% if has_next %}
-    <a href="{{ url_for('search', page=page + 1) }}">Next →</a>
+    <a class="pagination" href="{{ next_url }}">Next →</a>
   {% endif %}
 </nav>
 
 {% endif %}
 
 {% endblock %}
-
