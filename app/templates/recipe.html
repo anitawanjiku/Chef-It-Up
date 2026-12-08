@@ -7,7 +7,7 @@
 
 <div class="recipe_title">
   <h1>{{ recipe["name"] }}</h1>
-  <h2>{{ recipe["minutes"] }} minutes | {{ recipe["n_ingredients"] }} ingredients</h2>
+  <h2>{{ recipe["minutes"]}} minutes | {{ recipe["n_ingredients"] }} ingredients</h2>
 </div>
 
 <div class="recipe" id="recipe_tags">
@@ -74,7 +74,7 @@
         <input type="hidden" name="recipe_index" value="{{ recipe_index }}" />
         <input type="hidden" name="rating" id="rating" value="" />
         <div class="review-form">
-          <p>Please rate this recipe from 1 - 5:</p>
+          <p>*Please rate this recipe from 1 - 5:</p>
           <div class="stars">
             <span onclick="rate(this.parentElement, 1)">☆</span>
             <span onclick="rate(this.parentElement, 2)">☆</span>
@@ -85,12 +85,12 @@
         </div>
         <br>
         <div class="review-form">
-          <label for="name">Enter your name: </label>
+          <label for="name">*Enter your name: </label>
           <input type="text" name="name" id="name" required />
         </div>
         <br>
         <div class="review-form">
-          <label for="review">Write your review: </label>
+          <label for="review">*Write your review: </label>
           <input type="text" name="review" id="review" required />
         </div>
         <br>
