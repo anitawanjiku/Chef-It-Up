@@ -664,12 +664,7 @@ li.tags_list {
   display: inline-block; /* Keeps tags side-by-side */
 }
 
-a.tag-link,
-a.tag-link:link,
-a.tag-link:visited,
-a.tag-link:hover,
-a.tag-link:active,
-a.tag-link:focus {
+a.tag-link, a.tag-link:is(:link, :visited, :hover, :active, :focus) {
   display: inline-block;
   background-color: #90CAF9;
   color: #000000;
