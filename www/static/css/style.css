@@ -660,8 +660,20 @@ ul.tags_list {
 }
 
 li.tags_list {
+  list-style: none;
+  display: inline-block; /* Keeps tags side-by-side */
+}
+
+a.tag-link,
+a.tag-link:link,
+a.tag-link:visited,
+a.tag-link:hover,
+a.tag-link:active,
+a.tag-link:focus {
+  display: inline-block;
   background-color: #90CAF9;
   color: #000000;
+  text-decoration: none;
   font-size: 14px;
   padding: 8px 16px;
   border-radius: 50px; /* creates bubble shape */
@@ -670,7 +682,7 @@ li.tags_list {
 }
 
 /* change color and move on hover */
-ul.tags_list li:hover {
+a.tag-link:hover {
   background-color: #57adf4;
   transform: translateY(-2px);
 }
