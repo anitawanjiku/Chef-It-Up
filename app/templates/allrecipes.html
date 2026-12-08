@@ -2,13 +2,12 @@
 
 {% block main_body %}
 
-{# We display the user query #}
-<h2>You searched "{{ search_bar }}"</h2>
+<h2>All Recipes</h2>
 
 
-{# display search block form again #}
+{# search form: same fields as search.html, results open on the search page #}
 
-<form class="flex-form" id="search" action="/search" method="GET">
+<form class="flex-form" id="search" action="{{ url_for('search') }}" method="GET">
 
   <div class="form-item">
       <input id="search-bar" name="search-bar" size="40" maxlength="10000" placeholder="Search all recipes...">
@@ -16,30 +15,44 @@
   </div>
 
   <div class="form-item">
-      <label for="filter-by">Filter By: </label>
+      <label for="filter-by">Search By: </label>
       <select id="filter-by" name="filter-by">
           <option value="ingredients">Ingredient</option>
-          <option value="minutes">Time</option>
-          <option value="tags">Meal Type</option>
           <option value="name">Recipe Name</option>
+          <option value="tags">Tag</option>
       </select>
   </div>
 
+  {# time: a number box instead of typing in the search bar #}
   <div class="form-item">
-      <label for="vegetarian">Are you Vegetarian? </label>
-      <input type="checkbox" name="diet" id="vegetarian">
+      <label for="minutes">Max minutes: </label>
+      <input type="number" id="minutes" name="minutes" min="1">
   </div>
 
+  {# meal type: the five meal_type tags from our tag list #}
   <div class="form-item">
-      <label for="vegan">Are you Vegan?</label>
-      <input type="checkbox" name="diet" id="vegan ">
+      <label for="meal_type">Meal Type: </label>
+      <select id="meal_type" name="meal_type">
+          <option value="">Any</option>
+          {% for m in ["breakfast", "brunch", "lunch", "dinner", "supper"] %}
+            <option value="{{ m }}">{{ m }}</option>
+          {% endfor %}
+      </select>
   </div>
+
+  {# dietary: checking more than one means the recipe must match all of them #}
+  {% for d in ["vegetarian", "vegan", "gluten-free", "dairy-free", "egg-free", "nut-free", "no-shell-fish", "kosher"] %}
+    <div class="form-item">
+        <label for="{{ d }}">{{ d.replace('-', ' ') }}</label>
+        <input type="checkbox" name="diet" id="{{ d }}" value="{{ d }}">
+    </div>
+  {% endfor %}
 </form>
 
 
 {% if not results %}
 
-{# handle empty search result first #}
+{# handle empty result first #}
 <p>No results</p>
 
 {% else %}
@@ -73,7 +86,7 @@
   <span class="pagination">Page {{ page }}</span>
 
   {% if has_next %}
-    <a href="?page={{ page + 1 }}">Next →</a>
+    <a class="pagination" href="?page={{ page + 1 }}">Next →</a>
   {% endif %}
 </nav>
 
