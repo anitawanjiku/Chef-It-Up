@@ -1,4 +1,4 @@
-/* body CSS */
+/* #region Body */
 
 /* background color light vs dark mode */
 body.light-mode {
@@ -63,13 +63,16 @@ p.team {
     font-weight: bold;
 }
 
-
 /* main body content - for margin + padding issues ----------------------------------------------- */
 main {
   padding: 0 1rem 1rem;
   margin: 0 auto;
 }
 
+/* #endregion */
+
+
+/* #region Header */
 
 /* header CSS ------------------------------------------------------------------------------------ */
 header {
@@ -115,7 +118,6 @@ img.logo {
     height: clamp(50px, 12vw, 100px);
     width: auto;
 }
-
 
 /* Search Bar --------------------------------------------------------------------------------------- */
 div.search {
@@ -290,7 +292,6 @@ div.theme-toggle {
     opacity: 0;
   }
   
-
 /* This is the bar menu --------------------------------------------------------------------------------- */
 .container {
   display: inline-block;
@@ -357,6 +358,24 @@ div.dropdown {
 
 .show {display:block;}
 
+/* header CSS for large screens, default small screens --------------------------------------------------- */
+@media screen and (min-width: 420px) {
+  header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  div.section {
+    flex-direction: row;
+  }
+}
+
+/* #endregion */
+
+
+/* #region Home page */
 
 /* Home-page specific CSS ------------------------------------------------------------------------------ */
 img.home_logo {
@@ -422,6 +441,10 @@ body.dark-mode a.meal_square:hover {
   font-weight: bold;
 }
 
+/* #endregion */
+
+
+/* #region About page */
 
 /* About-page specific CSS ------------------------------------------------------------------------------- */
 div.form {
@@ -468,6 +491,10 @@ div.form {
   transition: max-height 0.3s ease-out;
 }
 
+/* #endregion */
+
+
+/* #region All recipes page */
 
 /* Search all recipes page ------------------------------------------------------------------------------ */
 form.flex-form {
@@ -504,7 +531,6 @@ div.form-item {
   background-color: #57adf4;
   box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)
 }
-
 
 /* fixes shrinking issue on mobile (due to long strings that wouldn't wrap) */
 p.search-result {
@@ -557,6 +583,10 @@ body.dark-mode a.pagination:hover {
   color: #167fd5;
 }
 
+/* #endregion */
+
+
+/* #region Contact page */
 
 /* Contact us page, prioritising mobile view ------------------------------------------------------------ */
 .contact {
@@ -615,21 +645,10 @@ body.dark-mode a.pagination:hover {
   }
 }
 
+/* #endregion */
 
-/* header CSS for large screens, default small screens --------------------------------------------------- */
-@media screen and (min-width: 420px) {
-  header {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
 
-  div.section {
-    flex-direction: row;
-  }
-}
-
+/* #region Recipe pages */
 
 /* Recipe page styling ---------------------------------------------------------------------------------- */
 span.nutrition {
@@ -682,7 +701,6 @@ a.tag-link:hover {
   transform: translateY(-2px);
 }
 
-
 /* Reviews section */
 .review-flexform {
   display: flex;
@@ -726,6 +744,10 @@ a.tag-link:hover {
   box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)
 }
 
+/* #endregion */
+
+
+/* #region Random */
 
 /* smaller div margin on large screen */
 @media (min-width: 700px) {
@@ -741,3 +763,5 @@ img.sixseven {
   display: block;
   margin: 0 auto;
 }
+
+/* #endregion */
