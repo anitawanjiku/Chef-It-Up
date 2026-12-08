@@ -54,6 +54,8 @@ protein INTEGER, saturated_fat INTEGER, carbohydrates INTEGER)"""
 command6 = """CREATE TABLE IF NOT EXISTS
 recipe_tags(recipe_id INTEGER, tag TEXT, tag_category TEXT)"""
 
+command8 = "DROP TABLE IF EXISTS reviews"
+
 # reviews
 # Recipe_id | int
 # Review_text | str
@@ -70,6 +72,7 @@ cursor.execute(command3)
 cursor.execute(command4)
 cursor.execute(command5)
 cursor.execute(command6)
+cursor.execute(command8)
 cursor.execute(command7)
 
 
