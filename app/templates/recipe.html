@@ -59,7 +59,15 @@
 
 <div class="reviews">
   <h3 class="reviews">Reviews</h3>
-      <form action="" method="get" class="review-flexform">
+
+    <div class="actuals_reviews" id="actuals_reviews" aria-live="polite">
+      Loading reviews...
+    </div>
+    <p id="review-message" role="status"></p>
+
+      <form action="{{ url_for('review_entry') }}" method="post" class="review-flexform" id="review-form">
+        <input type="hidden" name="recipe_index" value="{{ recipe_index }}" />
+        <input type="hidden" name="rating" id="rating" value="" />
         <div class="review-form">
           <p>Please rate this recipe from 1 - 5:</p>
           <div class="stars">
@@ -100,6 +108,77 @@
     for (let i = 0; i < stars.length; i++){
       stars[i].innerHTML = i < rating ? "★" : "☆";
     }
+    document.getElementById("rating").value = rating || "";
   }
+
+  const reviewForm = document.getElementById("review-form");
+  const recipeId = reviewForm.elements.recipe_index.value;
+  const reviewsUrl = `/reviews/${encodeURIComponent(recipeId)}`;
+  const reviewList = document.getElementById("actuals_reviews");
+  const reviewMessage = document.getElementById("review-message");
+
+  getReviews().catch(() => {
+    reviewList.textContent = "Could not load reviews.";
+  });
+
+  reviewForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    reviewMessage.textContent = "";
+
+    if (!reviewForm.elements.rating.value) {
+      reviewMessage.textContent = "Please select a rating.";
+      return;
+    }
+
+    try {
+      const response = await fetch(reviewForm.action, {
+        method: "POST",
+        body: new FormData(reviewForm)
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Could not submit your review.");
+      }
+
+      reviewForm.reset();
+      rate(reviewForm.querySelector(".stars"), 0);
+      reviewMessage.textContent = "Your review has been submitted.";
+      await getReviews();
+    } catch (error) {
+      reviewMessage.textContent = error.message;
+    }
+  });
+
+  async function getReviews(){
+    const response = await fetch(reviewsUrl);
+    const reviews = await response.json();
+    if (!response.ok) {
+      throw new Error(reviews.error || "Could not load reviews.");
+    }
+
+    reviewList.replaceChildren();
+    if (reviews.length === 0) {
+      reviewList.textContent = "No reviews yet.";
+      return;
+    }
+
+    for (const review of reviews) {
+      if (reviewList.childElementCount > 0) {
+        reviewList.append(document.createElement("hr"));
+      }
+
+      const entry = document.createElement("article");
+      const name = document.createElement("p");
+      const rating = document.createElement("p");
+      const text = document.createElement("p");
+
+      name.textContent = review.name || "Anonymous";
+      rating.textContent = `${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}`;
+      text.textContent = review.review;
+      entry.append(name, rating, text);
+      reviewList.append(entry);
+    }
+  }
+
 </script>
 {% endblock %}

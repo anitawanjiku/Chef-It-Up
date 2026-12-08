@@ -306,29 +306,72 @@ def recipe(recipe_index):
         "tags": tag_lst
     }
 
-    return render_template("recipe.html", recipe=recipe_data)
+    return render_template(
+        "recipe.html", recipe=recipe_data, recipe_index=recipe_index
+    )
 #endregion
 
 #region Review
 @app.route("/review", methods=["POST"])
 def review_entry():
-    ''' 
-    This would be for appending the reviews into the reviews database
-    '''
-    recipe_index = request.args.get("recipe_index")
-    review_text = request.args.get("review_text")
-    rating = request.args.get("rating")
+    recipe_index = request.form.get("recipe_index", type=int)
+    review_text = request.form.get("review", "").strip()
+    reviewer_name = request.form.get("name", "").strip()
+    rating = request.form.get("rating", type=int)
 
+    if recipe_index is None:
+        return jsonify({"error": "A recipe is required."}), 400
+    if not reviewer_name or not review_text:
+        return jsonify({"error": "Name and review are required."}), 400
+    if rating is None or not 1 <= rating <= 5:
+        return jsonify({"error": "Rating must be between 1 and 5."}), 400
 
-    # inititalize the db
+    ciu = sqlite3.connect('data/chefItUp.db')
+    try:
+        cursor = ciu.cursor()
+
+        cursor.execute(
+            "SELECT 1 FROM recipe_info WHERE recipe_id = ?", (recipe_index,)
+        )
+        if cursor.fetchone() is None:
+            return jsonify({"error": "Recipe not found."}), 404
+
+        cursor.execute(
+            """INSERT INTO reviews
+               (recipe_id, review_text, rating, reviewer_name, review_parent)
+               VALUES (?, ?, ?, ?, 0)""",
+            (recipe_index, review_text, rating, reviewer_name),
+        )
+        ciu.commit()
+    finally:
+        ciu.close()
+
+    return jsonify({"status": "submitted"})
+
+@app.route("/reviews/<int:recipe_index>")
+def get_reviews(recipe_index):
     ciu = sqlite3.connect('data/chefItUp.db')
     cursor = ciu.cursor()
+    ciu.commit()
 
-    #query to execute
-    cursor.execute("""INSERT INTO reviews (recipe_id, review_text, rating)
-    VALUES ()""")
+    cursor.execute(
+        "SELECT 1 FROM recipe_info WHERE recipe_id = ?", (recipe_index,)
+    )
+    if cursor.fetchone() is None:
+        return jsonify({"error": "Recipe not found."}), 404
 
-    cursor
+    cursor.execute(
+        """SELECT reviewer_name, review_text, rating
+            FROM reviews WHERE recipe_id = ? ORDER BY rowid DESC""",
+        (recipe_index,),
+    )
+    reviews = [
+        {"name": row[0], "review": row[1], "rating": row[2]}
+        for row in cursor.fetchall()
+    ]
+    ciu.close()
+
+    return jsonify(reviews)
 #endregion
 
 #region Contact

@@ -62,7 +62,7 @@ recipe_tags(recipe_id INTEGER, tag TEXT, tag_category TEXT)"""
 # Review_parent | int(default 0 if first review in a thread)
 command7 = """CREATE TABLE IF NOT EXISTS
 reviews(recipe_id INTEGER, review_text TEXT, rating INTEGER, review_id INTEGER, 
-review_parent INTEGER)"""
+review_parent INTEGER, reviewer_name TEXT)"""
 
 cursor.execute(command1)
 cursor.execute(command2)
