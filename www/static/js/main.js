@@ -61,7 +61,7 @@ function applyTheme(theme) {
 
   // keep the switch in sync (checked = dark)
   var box = document.getElementById("switch");
-  if (box) box.checked = (theme === "dark");
+  if (box) box.checked = (theme !== "dark");
 }
 
 function switchBgMode() {
