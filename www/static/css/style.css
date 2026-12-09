@@ -553,7 +553,8 @@ div.dietary-grid .form-item {
   align-items: center;
 }
 
-#search-button {
+/* style clear-all same as search-button */
+a.clear-all, #search-button {
   background-color: #90CAF9;
   color: #000000;
   margin-left: 4px;
@@ -561,11 +562,12 @@ div.dietary-grid .form-item {
   padding: 4px;
   border-radius: 8px;
   text-align: center;
+  text-decoration: none;
   font-size: 14px;
   font-family: "Playfair Display", "Times New Roman", serif;
 }
 
-#search-button:hover {
+a.clear-all:hover, #search-button:hover {
   transform: translateY(-2px);
   background-color: #57adf4;
   box-shadow:0 8px 16px 0 rgba(0,0,0,0.6)

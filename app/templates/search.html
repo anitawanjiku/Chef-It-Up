@@ -16,7 +16,7 @@
         <a href="{{ f.remove_url }}">✕</a>
       </span>
     {% endfor %}
-    <a href="{{ url_for('search') }}">Clear all</a>
+    <a class="clear-all" href="{{ url_for('search') }}">Clear all</a>
   </div>
 {% else %}
   <h2>Showing all recipes</h2>
