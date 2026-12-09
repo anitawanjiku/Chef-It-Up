@@ -402,7 +402,7 @@ margin: 0px 10px;
 }
 
 a.meal_square {
-display: block;          
+display: block;
 margin: 10px;
 padding-inline: 10px;
 border-width: 6px;
@@ -419,6 +419,8 @@ border-color: #90C8F5;  /* lighter border for dark-mode */
 
 .meal_square p {
 text-align: center;     /* needed to align text inside a.meal_square */
+/* display: block;
+float: none; */
 }
 
 p.name1, p.name2, p.name3 {
@@ -463,12 +465,17 @@ text-align: left;
 
 #ingredient {
 display: inline-flex;    /* sized to the ingredient name and centered in its box */
+flex-direction: column;
 align-items: center;
 justify-content: center;
 padding: 2px 14px;
 margin: 10px;
 font-size: large;
 font-weight: bold;
+}
+
+#ingredient-instructions {
+  font-weight: normal;
 }
 
 /* #endregion */
