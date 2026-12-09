@@ -11,7 +11,7 @@
   <h2>You searched:</h2>
   <div class="active-filters">
     {% for f in filters %}
-      <span class="chip">
+      <span class="filter">
         {{ labels.get(f.type, f.type) }}: {{ f.value }}
         <a href="{{ f.remove_url }}">✕</a>
       </span>
