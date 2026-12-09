@@ -7,7 +7,13 @@
 
 <div class="recipe_title">
   <h1>{{ recipe["name"] }}</h1>
-  <h2>{{ recipe["minutes"]}} minutes | {{ recipe["n_ingredients"] }} ingredients</h2>
+  {% set hours = recipe["minutes"] // 60 %}
+  {% set minutes = recipe["minutes"] % 60 %}
+  {% if  recipe["minutes"] > 60 %}
+    <h2>{{hours}} hours, {{ minutes }} minutes | {{ recipe["n_ingredients"] }} ingredients</h2>
+  {% else %}
+    <h2>{{ recipe["minutes"]}} minutes | {{ recipe["n_ingredients"] }} ingredients</h2>
+  {% endif %}
 </div>
 
 <div class="recipe" id="recipe_tags">

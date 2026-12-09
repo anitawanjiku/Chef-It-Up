@@ -95,7 +95,15 @@
     </p>
 
     {# minutes to cook #}
-    <p class="search-result">Time to prepare (in minutes): {{ recipe["minutes"] }}</p>
+    {% set hours = recipe["minutes"] // 60 %}
+    {% set minutes = recipe["minutes"] % 60 %}
+    {% if  recipe["minutes"] > 60 %}
+      <p class="search-result">Time to prepare: {{hours}} hours, {{ minutes }} minutes</p>
+    {% else %}
+      <p class="search-result">Time to prepare (in minutes): {{ recipe["minutes"] }}</p>
+    {% endif %}
+    
+    
 
     {# description #}
     <p class="search-result">Description: {{ recipe["description"] }}</p>
