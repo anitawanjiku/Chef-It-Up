@@ -184,7 +184,6 @@ def filters_to_args(filters):
     return args
 
 
-# Find recipes that match all of the user's filters
 @app.route("/search", methods=["GET"])
 def search():
     '''
@@ -204,38 +203,35 @@ def search():
         append_filter(filters, new_type, request.args.get("search-bar", ""))
         return redirect(url_for("search", **filters_to_args(filters)))
 
-    # Get page number from URL, default to 1
-    page = max(request.args.get("page", 1, type=int), 1)
-
-    # Skip the results from earlier pages (page 2 skips 10, page 3 skips 20)
-    offset = (page - 1) * per_page
-
     # We start with WHERE 1=1 (always true) so every filter can be added with AND
-    query = "SELECT recipe_id, name, minutes, description FROM recipe_info WHERE 1=1"
+    where = " WHERE 1=1"
     params = []
-
-    # Add one condition and one value for each filter
     for f in filters:
-        query += " AND " + CONDITIONS[f["type"]]
+        where += " AND " + CONDITIONS[f["type"]]
         params.append(f["value"])
-
-    # ORDER BY keeps the pages consistent; we ask for 11 rows to check for a next page
-    query += " ORDER BY recipe_id LIMIT ? OFFSET ?;"
-    params += [per_page + 1, offset]
 
     # Connect to the database
     ciu = sqlite3.connect('data/chefItUp.db')
     cursor = ciu.cursor()
 
-    # Query to execute
-    cursor.execute(query, params)
+    # Count every matching recipe so we can show the total number of pages
+    cursor.execute("SELECT COUNT(*) FROM recipe_info" + where, params)
+    total = cursor.fetchone()[0]
+    total_pages = max(1, (total + per_page - 1) // per_page)
+
+    # Get page number from URL, kept between 1 and the last page
+    page = request.args.get("page", 1, type=int)
+    page = min(max(page, 1), total_pages)
+
+    # Skip the results from earlier pages (page 2 skips 10, page 3 skips 20)
+    offset = (page - 1) * per_page
+
+    # Query to execute: only this page's recipes
+    cursor.execute("SELECT recipe_id, name, minutes, description FROM recipe_info" + where +
+                   " ORDER BY recipe_id LIMIT ? OFFSET ?;", params + [per_page, offset])
     rows = cursor.fetchall()
 
     ciu.close()
-
-    # If an 11th row came back, there's another page; only show the first 10
-    has_next = len(rows) > per_page
-    rows = rows[:per_page]
 
     # Turn each row into a dict so the template can use names like recipe["name"]
     results_lst = []
@@ -251,7 +247,9 @@ def search():
 
     # Show the results page; "current" lets the filter panel show what's already applied
     return render_template('search.html', results=results_lst, filters=filters, current=args,
-                           page=page, has_next=has_next, prev_url=prev_url, next_url=next_url)
+                           page=page, total_pages=total_pages, has_next=page < total_pages,
+                           prev_url=prev_url, next_url=next_url)
+                           
 #endregion
 
 #region Recipe

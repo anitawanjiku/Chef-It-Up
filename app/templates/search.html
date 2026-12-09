@@ -111,7 +111,7 @@
     <a class="pagination" href="{{ prev_url }}">← Previous</a>
   {% endif %}
 
-  <span class="pagination">Page {{ page }}</span>
+  <span class="pagination">Page {{ page }} of {{ total_pages }}</span>
 
   {% if has_next %}
     <a class="pagination" href="{{ next_url }}">Next →</a>
