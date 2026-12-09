@@ -38,7 +38,7 @@
   </div>
 
   <div class="form-item">
-      <label for="filter-by">Search By: </label>
+      <label class="form-label" for="filter-by">Search By: </label>
       <select id="filter-by" name="filter-by">
           <option value="ingredients">Ingredient</option>
           <option value="name">Recipe Name</option>
@@ -48,14 +48,14 @@
 
   {# time: a number box instead of typing in the search bar #}
   <div class="form-item">
-      <label for="minutes">Max minutes: </label>
+      <label class="form-label" for="minutes">Max minutes: </label>
       <input type="number" id="minutes" name="minutes" min="1"
              value="{{ current.get('minutes', [''])[0] }}">
   </div>
 
   {# meal type: the five meal_type tags from our tag list #}
   <div class="form-item">
-      <label for="meal_type">Meal Type: </label>
+      <label class="form-label" for="meal_type">Meal Type: </label>
       <select id="meal_type" name="meal_type">
           <option value="">Any</option>
           {% for m in ["breakfast", "brunch", "lunch", "dinner", "supper"] %}
@@ -65,13 +65,16 @@
   </div>
 
   {# dietary: checking more than one means the recipe must match all of them #}
-  {% for d in ["vegetarian", "vegan", "gluten-free", "dairy-free", "egg-free", "nut-free", "no-shell-fish", "kosher"] %}
-    <div class="form-item">
-        <label for="{{ d }}">{{ d.replace('-', ' ') }}</label>
-        <input type="checkbox" name="diet" id="{{ d }}" value="{{ d }}"
-               {% if d in current.get('diet', []) %}checked{% endif %}>
-    </div>
-  {% endfor %}
+  <div class="dietary-grid">
+    <div class="dietary-label">Dietary restrictions: </div>
+    {% for d in ["vegetarian", "vegan", "gluten-free", "dairy-free", "egg-free", "nut-free", "no-shell-fish", "kosher"] %}
+      <div class="form-item">
+          <label for="{{ d }}">{{ d.replace('-', ' ') }}</label>
+          <input type="checkbox" name="diet" id="{{ d }}" value="{{ d }}"
+                {% if d in current.get('diet', []) %}checked{% endif %}>
+      </div>
+    {% endfor %}
+  </div>
 </form>
 
 

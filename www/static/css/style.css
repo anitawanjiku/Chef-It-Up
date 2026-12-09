@@ -507,6 +507,45 @@ div.form-item {
   margin: 0.5rem;
 }
 
+body.light-mode div.form-item label.form-label {
+  font-weight: bold;
+  color: #0D47A1;
+}
+
+body.dark-mode div.form-item label.form-label {
+  font-weight: bold;
+  color: #90C8F5;
+}
+
+div.dietary-grid {
+  display: grid;
+  grid-template-columns: auto auto auto;   /* label | checkbox col 1 | checkbox col 2 */
+  grid-template-rows: repeat(4, auto);     /* four rows */
+  gap: 0.25rem 1rem;
+  justify-content: center;
+}
+
+div.dietary-label {
+  font-weight: bold;
+  color: #0D47A1;
+  grid-column: 1;
+  grid-row: 1 / span 4;   /* sits in the first column, spanning all four rows */
+  align-self: start;      /* stick to the top so it lines up with the first row */
+  margin: 0.25rem;
+}
+
+body.dark-mode div.dietary-label {
+  color: #90C8F5;
+}
+
+div.dietary-grid .form-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;  /* pushes each checkbox to the right edge of its column */
+  gap: 0.4rem;
+  margin: 0.25rem;
+}
+
 #search {
   display: flex;
   flex-direction: column;
