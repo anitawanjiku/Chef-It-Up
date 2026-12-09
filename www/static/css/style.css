@@ -419,8 +419,6 @@ border-color: #90C8F5;  /* lighter border for dark-mode */
 
 .meal_square p {
 text-align: center;     /* needed to align text inside a.meal_square */
-/* display: block;
-float: none; */
 }
 
 p.name1, p.name2, p.name3 {
@@ -474,8 +472,14 @@ font-size: large;
 font-weight: bold;
 }
 
+/* fix padding for ingredient of day box */
+p.ingredient {
+  margin: 18px 0px 9px;
+}
+
 #ingredient-instructions {
   font-weight: normal;
+  margin: 9px 0px 18px;
 }
 
 /* #endregion */
