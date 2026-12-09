@@ -66,11 +66,17 @@
         </header>
 
         <main>
-            <div class = section></div>
-            <img class="home_logo", src="/static/img/lightremylogo.png">
-            <h1 class="home_title">Chef It Up</h1>
-            
-            <h2> Featured Meals </h2>
+            <!-- Welcome -->
+            <section class="home_welcome">
+                <img class="home_logo" src="/static/img/lightremylogo.png" alt="Chef It Up logo">
+                <p>Welcome to Chef It Up</p>
+                <h1 class="home_title">Remy's number one recipe destination</h1>
+                <p>Find recipes by the ingredients you have, the time you've got, and the way you eat.</p>
+                <a class="meal_square home_button" href="/allrecipes">Browse all recipes</a>
+            </section>
+
+            <!-- Random meals, filled in by getMeal() in main.js -->
+            <h2>Remy's Recommendations</h2>
             <div class="three_meals">
                 <a class="meal_square" id="meal1">
                     <p class="name1">Meal 1</p>
@@ -86,11 +92,26 @@
                 </a>
             </div>
 
-            <h2>Ingredient Of The Day</h2>
-            <div class="ingredient_square">
-                <a class="meal_square" id="ingredient">
-                    <p class="ingredient"> Ingredient</p>
-                </a>
+            <!-- Ingredient of the day and how it works, side by side -->
+            <div class="home_row">
+                <div class="home_box">
+                    <h2>Ingredient Of The Day</h2>
+                    <div class="ingredient_square">
+                        <a class="meal_square" id="ingredient">
+                            <p class="ingredient"> Ingredient</p>
+                        </a>
+                    </div>
+                    <p>Click it to find recipes that use it.</p>
+                </div>
+
+                <div class="home_box">
+                    <h2>How It Works</h2>
+                    <ol class="how_it_works">
+                        <li>Search by an ingredient or a recipe name.</li>
+                        <li>Narrow it down by time, meal type and diet.</li>
+                        <li>Pick a recipe and start cooking.</li>
+                    </ol>
+                </div>
             </div>
         </main>
 
