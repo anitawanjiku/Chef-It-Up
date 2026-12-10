@@ -12,8 +12,8 @@
   <div class="active-filters">
     {% for f in filters %}
       <span class="filter">
-        {{ labels.get(f.type, f.type) }}: {{ f.value }}
         <a href="{{ f.remove_url }}">✕</a>
+        {{ labels.get(f.type, f.type) }}: {{ f.value }}
       </span>
     {% endfor %}
     <a class="clear-all" href="{{ url_for('search') }}">Clear all</a>
