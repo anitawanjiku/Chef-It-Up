@@ -36,7 +36,13 @@ async function getMeal() {
 
     for (let i = 0; i < data.length; i++) {
       document.querySelector(".name" + (i + 1)).textContent = data[i].name;
-      document.querySelector(".minutes" + (i + 1)).textContent = "~ " + data[i].minutes + " minutes ~";
+      if (data[i].minutes > 60){
+        let hours = Math.floor(data[i].minutes / 60);
+        let minutes = data[i].minutes % 60;
+        document.querySelector(".minutes" + (i + 1)).textContent = "~ " + hours + " hours and " + minutes + " minutes ~";
+      }else{
+        document.querySelector(".minutes" + (i + 1)).textContent = "~ " + data[i].minutes + " minutes ~";
+      }
       document.getElementById("meal" + (i + 1)).href = "/recipe/" + data[i].id;
     }
 
