@@ -664,6 +664,7 @@ span.filter a, span.filter a:is(:link, :visited, :hover, :active, :focus) {
 span.filter:hover {
   background-color: #57adf4;
   transform: translateY(-2px);
+  cursor: pointer;
 }
 
 /* style clear-all same as search-button */
@@ -917,6 +918,17 @@ img.sixseven {
   width: auto;
   display: block;
   margin: 0 auto;
+}
+
+/* make cursor into pointer finger for all clickable elements (except text fields) */
+button,
+input[type="submit"],
+input[type="button"],
+input[type="checkbox"],
+label[for],
+div.stars,
+select {
+  cursor: pointer;
 }
 
 /* #endregion */
